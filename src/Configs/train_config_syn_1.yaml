@@ -1,0 +1,160 @@
+num_workers: 0
+num_epochs: 260
+#260
+batch_size: 4
+num_steps_per_epoch: 250
+lr: 0.0001
+weight_decay: 0.0001
+
+
+additional_params: null
+
+sampling:
+    budget: 4
+    num_cycles: 10
+
+
+# Sample configuration file for training a 3D U-Net on a multiclass semantic segmentation task.
+manual_seed: 0
+# model configuration
+model:
+  # model class, e.g. UNet3D, ResidualUNet3D
+  name: UNet3D
+  # dropout_prob: 0.3
+  
+  
+  # number of input channels to the model
+  in_channels:  1
+  # number of classes
+  out_channels: 2
+  # determines the order of operators in a single layer (gcr - GroupNorm+Conv3d+ReLU)
+  layer_order: gcr
+  # number of features at each level of the U-Net
+  # f_maps: [16,32,64,128,256]
+  
+  f_maps: [32,64,128,256]
+#  f_maps: [32,64]
+
+  # number of groups in the groupnorm
+  num_groups: 8
+  # apply element-wise nn.Sigmoid after the final 1x1 convolution, otherwise apply nn.Softmax (in this case softmax)
+  final_sigmoid: true
+  # if True applies the final normalization layer (sigmoid or softmax), otherwise the networks returns the output from the final convolution layer; use False for regression problems, e.g. de-noising
+  is_segmentation: true
+# trainer configuration
+trainer:
+  # path to the checkpoint directory
+  checkpoint_dir: /home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/pytorch-3dunet-master/3dunet/
+  # path to the latest checkpoint; if provided the training will be resumed from that checkpoint
+  resume: null
+  # path to the best_checkpoint.pytorch; to be used for fine-tuning the model with additional ground truth
+  # make sure to decrease the learning rate in the optimizer config accordingly
+  pre_trained: null
+  # how many iterations between/validations
+  validate_after_iters: 100
+  # how many iterations between tensorboard logging
+  log_after_iters: 50
+  # max number of epochs
+  max_num_epochs: 1000
+  # max number of iterations
+  max_num_iterations: 60000
+  # model with higher eval score is considered better
+  eval_score_higher_is_better: True
+# loss function configuration
+loss:
+  # use BCE loss for training
+  name: BCEDiceLoss
+# optimizer configuration
+optimizer:
+  name : AdamW
+  # initial learning rate
+  learning_rate: 0.0001
+  # weight decay
+  weight_decay: 0.0001
+  # Momentum : 0.9
+  # Dampening : 0
+  # Nesterov: True
+  # weight decay
+# evaluation metric
+eval_metric:
+  # use average precision metric
+  name: DiceCoefficient
+# learning rate scheduler configuration
+lr_scheduler:
+  name: ReduceLROnPlateau
+  mode: max
+  factor: 0.2
+  patience: 2
+  monitor: val/dice
+
+# data loaders configuration
+loaders:
+  # class of the HDF5 dataset, currently StandardHDF5Dataset and LazyHDF5Dataset are supported.
+  dataset: StandardHDF5Dataset
+  # batch dimension; if number of GPUs is N > 1, then a batch_size of N * batch_size will automatically be taken for DataParallel
+  batch_size: 4
+  # how many subprocesses to use for data loading
+  num_workers: 8
+  # path to the raw data within the H5
+  raw_internal_path: raw
+  # path to the label data within the H5
+  label_internal_path: label
+  # apply random shifting and scaling of the patches; value of 20 mean that patches may shrink/stretch by 20px in each dimension
+
+  # path to the pixel-wise weight map withing the H5 if present
+  weight_internal_path: null
+  # configuration of the train loader
+  train:
+    file_paths:
+
+
+    transformer:
+      raw:
+        - name: ToTensor
+          expand_dims: true
+      label:
+        - name: ToTensor
+          expand_dims: false
+          dtype: float32
+
+  # configuration of the val loader
+
+  val:
+    file_paths:
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/139.h5" 
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/140.h5" 
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/141.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/142.h5" 
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/143.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/190.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/191.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/192.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/193.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/194.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/38.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/39.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/40.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/41.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/42.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/88.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/89.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/90.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/91.h5"  # In validation set, not in candidate pool
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/92.h5"  # In validation set, not in candidate pool
+
+
+
+
+
+
+    # data augmentation
+    transformer:
+      raw:
+        # - name: Standardize
+        - name: ToTensor
+          expand_dims: true
+      label:
+        - name: ToTensor
+          expand_dims: false
+          dtype: float32
+    

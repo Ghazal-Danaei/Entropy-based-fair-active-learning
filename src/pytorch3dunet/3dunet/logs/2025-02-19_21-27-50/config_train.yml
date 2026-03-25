@@ -1,0 +1,114 @@
+manual_seed: 0
+model: 
+  # model class, e.g. UNet3D, ResidualUNet3D
+  name: UNet3D
+  in_channels: 1
+  out_channels: 3
+  layer_order: gcr
+  f_maps: [ 32, 64, 128, 256 ]
+  num_groups: 4
+  final_sigmoid: false
+  is_segmentation: true
+trainer:
+  checkpoint_dir: 3dunet
+  resume: null
+  validate_after_iters: 160
+  log_after_iters: 20
+  max_num_epochs: 100
+  max_num_iterations: 10000
+  eval_score_higher_is_better: True
+optimizer:
+  learning_rate: 0.01
+  weight_decay: 0.00001
+loss:
+  name: GeneralizedDiceLoss
+eval_metric:
+  name: DiceCoefficient
+  ignore_index: null
+lr_scheduler:
+  name: ReduceLROnPlateau
+  # use 'max' if eval_score_higher_is_better=True, 'min' otherwise
+  mode: max
+  # factor by which learning rate will be reduced
+  factor: 0.5
+  # number of *validation runs* with no improvement after which learning rate will be reduced
+  patience: 8
+loaders:
+  dataset: StandardHDF5Dataset
+  batch_size: 2
+  num_workers: 1
+  raw_internal_path: raw
+  label_internal_path: label
+  weight_internal_path: null
+  train:
+    file_paths: 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/289555.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/293748.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/295146.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/297655.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/303119.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/305830.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/322224.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/390645.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/415837.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/419329.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/465852.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/473952.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/480141.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/485757.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/541943.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/565452.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/570243.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/580650.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/585256.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/599469.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/611231.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/654754.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/680957.h5" 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Train/715041.h5"
+
+    slice_builder:
+      name: SliceBuilder
+      patch_shape: [32, 64, 64]
+      stride_shape: [32, 64, 64]
+
+    transformer:
+      raw:
+        - name: Standardize
+        - name: ToTensor
+          expand_dims: false
+      label:
+        - name: ToTensor
+          # do not expand dims for cross-entropy loss
+          expand_dims: false
+          # cross-entropy loss requires target to be of type 'int64'
+          dtype: 'int64'
+      weight:
+        - name: ToTensor
+          expand_dims: false
+  val:
+    file_paths: 
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/729557.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/745555.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/749361.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/849264.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/877269.h5"
+        - "/home/at84490/Documents/projects/Active-learning-project/pytorch-3dunet-master/dataset/Validation/979984.h5"
+
+    slice_builder:
+      name: SliceBuilder
+      patch_shape: [32, 64, 64]
+      stride_shape: [32, 64, 64]
+
+    transformer:
+      raw:
+        - name: Standardize
+        - name: ToTensor
+          expand_dims: false
+      label:
+        - name: ToTensor
+          expand_dims: false
+          dtype: 'int64'
+      weight:
+        - name: ToTensor
+          expand_dims: false

@@ -1,0 +1,2 @@
+strategy: "WEntropy_dice_train"
+sampling_params: null

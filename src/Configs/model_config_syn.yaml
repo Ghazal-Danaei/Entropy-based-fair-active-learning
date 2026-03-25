@@ -1,0 +1,88 @@
+
+
+
+# path to the checkpoint file containing the model
+manual_seed: 0
+# model configuration
+model:
+  # model class
+  name: UNet3D
+  # number of input channels to the model
+  in_channels: 1
+  # number of classes
+  out_channels: 2
+  # determines the order of operators in a single layer (gcr - GroupNorm+Conv3d+ReLU)
+  layer_order: gcr
+  f_maps: [8 ,16 ]
+  # number of groups in the groupnorm
+  num_groups: 8
+  # apply element-wise nn.Sigmoid after the final 1x1 convolution, otherwise apply nn.Softmax
+  final_sigmoid: true
+  # if True applies the final normalization layer (sigmoid or softmax), otherwise the networks returns the output from the final convolution layer; use False for regression problems, e.g. de-noising
+  is_segmentation: true
+# predictor configuration
+predictor:
+  # standard in memory predictor
+  name: 'StandardPredictor'
+  # save the output segmentation instead of probability maps, i.e. apply argmax to the output
+  save_segmentation: true
+  # compute performance scores
+  performance_metric: dice
+  # internal path to the ground truth in the H5
+  gt_internal_path: label
+# specify the test datasets
+loaders:
+  # batch dimension; if number of GPUs is N > 1, then a batch_size of N * batch_size will automatically be taken for DataParallel
+  batch_size: 4
+  # path to the raw data within the H5
+  raw_internal_path: raw
+  # how many subprocesses to use for data loading
+  num_workers: 8
+  # test loaders configuration
+  test:
+    # paths to the test datasets; if a given path is a directory all H5 files ('*.h5', '*.hdf', '*.hdf5', '*.hd5')1
+    # inside this this directory will be included as well (non-recursively)
+    file_paths:
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/144.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/145.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/146.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/147.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/148.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/149.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/150.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/195.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/196.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/197.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/198.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/199.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/200.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/201.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-biased/202.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/43.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/44.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/45.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/46.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/47.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/48.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/49.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/93.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/94.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/95.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/96.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/97.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/98.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/99.h5"
+      - "/home/ghazal/projects/ctb-sbouix/ghazal/Active-learning-project/StochasticBatchAL-main2-scheduler/data/Caudate/preprocessed/Nondiseased-nonbiased/100.h5"
+
+      
+   
+    
+ 
+    transformer:
+      raw:
+        # - name: Standardize
+        - name: ToTensor
+          expand_dims: true
+
+
+
